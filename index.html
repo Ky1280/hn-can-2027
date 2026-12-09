@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7B1E26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nhập cân">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Nhập cân định mức</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; margin: 0; background: #FFF7E8; color: #1F2933; font-size: 17px; -webkit-text-size-adjust: 100%; }
+  header { background: #7B1E26; color: #fff; padding: 12px 16px; position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 18px; margin: 0; } header p { margin: 3px 0 0; font-size: 13px; opacity: .9; }
+  .mang { float: right; font-size: 12px; padding: 2px 8px; border-radius: 10px; background: #27500A; } .mang.mat { background: #A32D2D; }
+  main { padding: 12px 14px 110px; }
+  .an { display: none !important; }
+  .the { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 12px; border: 1px solid #E6D8C3; }
+  .nhom { font-weight: bold; color: #fff; background: #4B2E1F; margin: 16px -12px 8px; padding: 8px 12px; }
+  label, .nhan { display: block; font-weight: bold; margin: 10px 0 4px; color: #4B2E1F; }
+  input, select { width: 100%; font-size: 18px; padding: 11px; border: 2px solid #C89B3C; border-radius: 8px; background: #FFF2CC; color: #1F2933; }
+  input[readonly] { background: #EDEDED; }
+  .ba { display: flex; gap: 6px; } .ba > * { flex: 1; min-width: 0; }
+  .nho { font-size: 12px; color: #5F5E5A; text-align: center; margin-top: 2px; }
+  .loi { color: #A32D2D; font-size: 14px; margin-top: 4px; } .canh { color: #854F0B; font-size: 14px; margin-top: 4px; }
+  .dong { border-bottom: 1px dashed #E6D8C3; padding-bottom: 10px; }
+  .dong.kd input { background: #EDEDED; }
+  .nut { display: block; width: 100%; font-size: 18px; font-weight: bold; padding: 15px; border: 0; border-radius: 10px; margin-top: 10px; cursor: pointer; }
+  .chinh { background: #7B1E26; color: #fff; } .phu { background: #fff; color: #7B1E26; border: 2px solid #7B1E26; }
+  .nho_nut { font-size: 13px; padding: 6px 10px; border-radius: 6px; border: 1px solid #7B1E26; background: #fff; color: #7B1E26; margin-top: 6px; }
+  .day { position: fixed; left: 0; right: 0; bottom: 0; background: #FFF7E8; border-top: 1px solid #E6D8C3; padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); }
+  .day .nut { margin-top: 0; }
+  .muc_ds div { padding: 8px 0; border-bottom: 1px dashed #E6D8C3; font-size: 15px; }
+  #bao { position: fixed; left: 10px; right: 10px; bottom: 90px; background: #4B2E1F; color: #fff; padding: 12px 14px; border-radius: 10px; font-size: 15px; z-index: 9; }
+  .goi_y { background: #FFF2CC; border: 1px solid #C89B3C; border-radius: 8px; padding: 10px; font-size: 14px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<header><span class="mang" id="mang">Có mạng</span><h1>Nhập cân định mức</h1><p id="tieu_de_phu">Cân thật định mức nguyên liệu 2027</p></header>
+
+<main>
+  <!-- Màn 1: mở khoá -->
+  <section id="man_khoa">
+    <div class="goi_y an" id="goi_y_ios">Lần đầu dùng trên iPhone: bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) ở dưới Safari → chọn <b>"Thêm vào MH chính"</b>. Từ sau mở bằng biểu tượng "Nhập cân" để không mất số đã nhập.</div>
+    <button class="nut phu an" id="nut_cai">Cài vào màn hình chính</button>
+    <div class="the">
+      <label for="mk">Mật khẩu</label>
+      <input id="mk" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu được giao">
+      <div class="loi" id="loi_mk"></div>
+      <button class="nut chinh" id="nut_mo">Mở công cụ</button>
+    </div>
+  </section>
+
+  <!-- Màn 2: chọn phiếu -->
+  <section id="man_chu" class="an">
+    <div class="the">
+      <label for="c_khu">Khu</label><select id="c_khu"></select>
+      <label for="c_phieu">Phiếu</label><select id="c_phieu"></select>
+      <label for="c_mon">Món / bán thành phẩm</label><select id="c_mon"></select>
+      <div class="ba"><div><label for="c_ngay">Ngày cân</label><input id="c_ngay" type="date"></div>
+        <div><label for="c_luot">Lượt</label><select id="c_luot"><option value="1">Lượt 1</option><option value="2">Lượt 2</option><option value="L">Cân lại</option></select></div></div>
+      <label for="c_can">Người cân</label><input id="c_can" autocomplete="off" placeholder="Họ tên">
+      <label for="c_ghi">Người ghi</label><input id="c_ghi" autocomplete="off" placeholder="Họ tên">
+      <div class="loi" id="loi_chu"></div>
+      <button class="nut chinh" id="nut_vao">Mở phiếu</button>
+    </div>
+    <div class="the muc_ds"><b>Phiếu đang làm / đã gửi trên máy này</b><div id="ds_phieu"></div></div>
+  </section>
+
+  <!-- Màn 3: phiếu -->
+  <section id="man_phieu" class="an">
+    <div class="the" id="phieu_dau"></div>
+    <div class="the" id="phieu_than"></div>
+    <div class="the loi an" id="tong_loi"></div>
+  </section>
+</main>
+
+<div class="day an" id="day_phieu"><div class="ba"><button class="nut phu" id="nut_ve">Về trang đầu</button><button class="nut chinh" id="nut_gui">Lưu và gửi</button></div></div>
+<div id="bao" class="an"></div>
+
+<script>
+(function () {
+  'use strict';
+  var DATA = null, CUR = null, ST = null;
+  var $ = function (i) { return document.getElementById(i); };
+  var P = 'hncan:';
+
+  // ---------- tiện ích ----------
+  function bao(s, ms) { var b = $('bao'); b.textContent = s; b.classList.remove('an'); clearTimeout(bao.t); bao.t = setTimeout(function () { b.classList.add('an'); }, ms || 3500); }
+  function hien(id) { ['man_khoa', 'man_chu', 'man_phieu'].forEach(function (x) { $(x).classList.toggle('an', x !== id); }); $('day_phieu').classList.toggle('an', id !== 'man_phieu'); window.scrollTo(0, 0); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function slug(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 30) || 'x'; }
+  function homNay() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+  // Số kiểu Việt: "5.000" = 5000, "1,5" = 1.5; có "kg" → báo
+  function so(v) {
+    v = String(v || '').trim().replace(/\s/g, '');
+    if (!v) return { rong: true };
+    if (/kg|lit|l$/i.test(v)) return { loi: 'Ghi số gram (1,2 kg = 1200), không ghi đơn vị.' };
+    if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(v)) v = v.replace(/\./g, '');
+    v = v.replace(',', '.');
+    var n = Number(v);
+    if (!isFinite(n) || !/^\d*\.?\d+$/.test(v)) return { loi: 'Chỉ ghi số.' };
+    return { n: n };
+  }
+  var b64 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
+
+  // ---------- mạng, cài đặt ----------
+  function capNhatMang() { var m = $('mang'); m.textContent = navigator.onLine ? 'Có mạng' : 'Không mạng – vẫn nhập được'; m.classList.toggle('mat', !navigator.onLine); }
+  window.addEventListener('online', capNhatMang); window.addEventListener('offline', capNhatMang); capNhatMang();
+  var laIOS = /iphone|ipad|ipod/i.test(navigator.userAgent), daCai = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (laIOS && !daCai) $('goi_y_ios').classList.remove('an');
+  var hoiCai = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); hoiCai = e; $('nut_cai').classList.remove('an'); });
+  $('nut_cai').onclick = function () { if (hoiCai) { hoiCai.prompt(); hoiCai = null; $('nut_cai').classList.add('an'); } };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+
+  // ---------- mở khoá ----------
+  async function giaiMa(enc, mk) {
+    var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(mk), 'PBKDF2', false, ['deriveKey']);
+    var key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(enc.salt), iterations: enc.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(enc.iv) }, key, b64(enc.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  async function moKhoa() {
+    var mk = $('mk').value; $('loi_mk').textContent = '';
+    if (!mk) { $('loi_mk').textContent = 'Chưa nhập mật khẩu.'; return; }
+    $('nut_mo').disabled = true; $('nut_mo').textContent = 'Đang mở…';
+    try {
+      var r = await fetch('du_lieu.enc.json', { cache: 'no-cache' }).catch(function () { return caches.match('du_lieu.enc.json'); });
+      if (!r) throw new Error('mang');
+      DATA = await giaiMa(await r.json(), mk);
+      $('mk').value = '';
+      $('tieu_de_phu').textContent = DATA.ghi_chu || 'Cân thật định mức nguyên liệu 2027';
+      ganChon(); hien('man_chu');
+    } catch (e) {
+      $('loi_mk').textContent = e.message === 'mang' ? 'Chưa tải được dữ liệu. Mở lần đầu cần có mạng.' : 'Sai mật khẩu. Nhập lại (chú ý chữ hoa, chữ thường).';
+    }
+    $('nut_mo').disabled = false; $('nut_mo').textContent = 'Mở công cụ';
+  }
+  $('nut_mo').onclick = moKhoa;
+  $('mk').addEventListener('keydown', function (e) { if (e.key === 'Enter') moKhoa(); });
+
+  // ---------- màn chọn phiếu ----------
+  function opt(sel, ds, giu) { sel.innerHTML = ds.map(function (x) { return '<option value="' + esc(x[0]) + '">' + esc(x[1]) + '</option>'; }).join(''); if (giu != null) sel.value = giu; }
+  function khu() { return DATA.khu.find(function (k) { return k.ma === $('c_khu').value; }); }
+  function phieu() { return khu().phieu.find(function (p) { return p.ma === $('c_phieu').value; }); }
+  function ganChon() {
+    var nho = JSON.parse(localStorage.getItem(P + 'nho') || '{}');
+    opt($('c_khu'), DATA.khu.map(function (k) { return [k.ma, k.ten]; }), nho.khu);
+    if (!khu()) $('c_khu').selectedIndex = 0;
+    doiKhu(nho);
+    $('c_ngay').value = homNay(); $('c_can').value = nho.can || ''; $('c_ghi').value = nho.ghi || '';
+    dsPhieu();
+  }
+  function doiKhu(nho) { nho = nho || {}; opt($('c_phieu'), khu().phieu.map(function (p) { return [p.ma, p.ten]; }), nho.phieu); if (!phieu()) $('c_phieu').selectedIndex = 0; doiPhieu(nho); }
+  function doiPhieu(nho) { nho = nho || {}; opt($('c_mon'), phieu().mon.map(function (m) { return [m, m]; }), nho.mon); if (!$('c_mon').value) $('c_mon').selectedIndex = 0; }
+  $('c_khu').onchange = function () { doiKhu(); }; $('c_phieu').onchange = function () { doiPhieu(); };
+
+  function khoaPhieu(c) { return P + 'p:' + [c.khu, c.phieu, c.mon, c.ngay, c.luot].join('|'); }
+  function dsPhieu() {
+    var ds = [];
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf(P + 'p:') === 0) { try { ds.push(JSON.parse(localStorage.getItem(k))); } catch (e) {} } }
+    ds.sort(function (a, b) { return (b.sua || '').localeCompare(a.sua || ''); });
+    $('ds_phieu').innerHTML = ds.length ? ds.slice(0, 20).map(function (s) {
+      var c = s.c; return '<div><b>' + esc(c.mon) + '</b> · ' + esc(c.ngay) + ' · lượt ' + esc(c.luot) + '<br>' +
+        (s.gui ? '<span style="color:#27500A">Đã gửi lúc ' + esc(new Date(s.gui).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })) + '</span>' : '<span style="color:#854F0B">Đang làm, chưa gửi</span>') +
+        ' <button class="nho_nut" data-k="' + esc(khoaPhieu(c)) + '">Mở lại</button></div>';
+    }).join('') : '<div>Chưa có phiếu nào.</div>';
+    Array.prototype.forEach.call($('ds_phieu').querySelectorAll('button'), function (b) {
+      b.onclick = function () { var s = JSON.parse(localStorage.getItem(b.dataset.k)); moPhieu(s.c); };
+    });
+  }
+  $('nut_vao').onclick = function () {
+    var c = { khu: $('c_khu').value, phieu: $('c_phieu').value, mon: $('c_mon').value, ngay: $('c_ngay').value, luot: $('c_luot').value,
+              can: $('c_can').value.trim(), ghi: $('c_ghi').value.trim() };
+    var l = !c.ngay ? 'Chưa chọn ngày cân.' : !c.can || !c.ghi ? 'Ghi đủ tên người cân và người ghi.' :
+            c.can.toLowerCase() === c.ghi.toLowerCase() ? 'Người cân và người ghi phải là 2 người khác nhau.' : '';
+    $('loi_chu').textContent = l; if (l) return;
+    localStorage.setItem(P + 'nho', JSON.stringify({ khu: c.khu, phieu: c.phieu, mon: c.mon, can: c.can, ghi: c.ghi }));
+    moPhieu(c);
+  };
+
+  // ---------- màn phiếu ----------
+  function luu() { ST.sua = new Date().toISOString(); try { localStorage.setItem(khoaPhieu(ST.c), JSON.stringify(ST)); } catch (e) { bao('Máy không cho lưu – gửi phiếu ngay khi xong.'); } }
+  function moPhieu(c) {
+    CUR = { khu: DATA.khu.find(function (k) { return k.ma === c.khu; }) };
+    if (!CUR.khu) { bao('Phiếu này thuộc dữ liệu cũ, không mở được.'); return; }
+    CUR.phieu = CUR.khu.phieu.find(function (p) { return p.ma === c.phieu; });
+    ST = JSON.parse(localStorage.getItem(khoaPhieu(c)) || 'null') || { c: c, v: {}, kd: {}, tao: new Date().toISOString() };
+    ST.c.can = c.can || ST.c.can; ST.c.ghi = c.ghi || ST.c.ghi;
+    $('phieu_dau').innerHTML = '<b>' + esc(CUR.phieu.ten) + '</b><br>' + esc(CUR.khu.ten) + '<br>Món: <b>' + esc(c.mon) + '</b><br>Ngày ' + esc(c.ngay) +
+      ' · lượt ' + esc(c.luot) + '<br>Người cân: ' + esc(ST.c.can) + ' · Người ghi: ' + esc(ST.c.ghi);
+    var h = '';
+    CUR.phieu.muc.forEach(function (m) {
+      h += '<div class="nhom">' + esc(m.nhom) + '</div>';
+      m.dong.forEach(function (d) { h += veDong(d); });
+    });
+    $('phieu_than').innerHTML = h;
+    CUR.phieu.muc.forEach(function (m) { m.dong.forEach(ganDong); });
+    $('tong_loi').classList.add('an');
+    luu(); hien('man_phieu');
+  }
+  function o(id, k, ph, mode) { return '<input id="' + id + '" data-k="' + k + '" inputmode="' + (mode || 'decimal') + '" placeholder="' + ph + '" autocomplete="off">'; }
+  function veDong(d) {
+    var k = d.kieu, id = 'd_' + d.id, h = '<div class="dong" id="w_' + d.id + '"><span class="nhan">' + esc(d.nhan) + '</span>' +
+      (d.goi_y ? '<div class="nho" style="text-align:left;margin:-2px 0 6px">' + esc(d.goi_y) + '</div>' : '');
+    if (k === 'gram3' || k === 'so3') {
+      h += '<div class="ba">' + [1, 2, 3].map(function (i) { return '<div>' + o(id + '_' + i, i - 1, 'Mẻ ' + i, k === 'so3' ? 'numeric' : 'decimal') + '</div>'; }).join('') + '</div>';
+    } else if (k === 'gram1') h += o(id + '_1', 0, 'Số gram');
+    else if (k === 'so1') h += o(id + '_1', 0, 'Số lượng', 'numeric');
+    if (k === 'gram3' || k === 'gram1') h += '<button class="nho_nut" id="kd_' + d.id + '">Không dùng</button><input id="ly_' + d.id + '" class="an" placeholder="Vì sao không dùng?" autocomplete="off">';
+    else if (k === 'vat_chuan') h += '<div class="ba"><div>' + o(id + '_1', 0, 'Vạch (g)') + '<div class="nho">vạch nhỏ nhất</div></div><div>' + o(id + '_2', 1, 'Chuẩn (g)') +
+      '<div class="nho">khối lượng chuẩn</div></div><div>' + o(id + '_3', 2, 'Cân đọc (g)') + '<div class="nho">số cân hiện</div></div></div>';
+    else if (k === 'chon') h += '<select id="' + id + '_1" data-k="0"><option value="">– Chọn –</option>' + d.tuy_chon.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select>';
+    else if (k === 'gio') h += '<input id="' + id + '_1" data-k="0" type="time">';
+    else h += '<input id="' + id + '_1" data-k="0" autocomplete="off" placeholder="' + (d.khong_bat_buoc ? 'Không bắt buộc' : '') + '">';
+    return h + '<div class="loi" id="e_' + d.id + '"></div><div class="canh" id="c_' + d.id + '"></div></div>';
+  }
+  function soO(d) { return { gram3: 3, so3: 3, vat_chuan: 3 }[d.kieu] || 1; }
+  function ganDong(d) {
+    var n = soO(d), v = ST.v[d.id] || [];
+    for (var i = 1; i <= n; i++) {
+      var e = $('d_' + d.id + '_' + i); e.value = v[i - 1] || '';
+      e.oninput = e.onchange = function () { var a = ST.v[d.id] || []; a[+this.dataset.k] = this.value; ST.v[d.id] = a; kiemDong(d); luu(); };
+    }
+    var kd = $('kd_' + d.id);
+    if (kd) {
+      var ly = $('ly_' + d.id);
+      var ve = function () { var on = d.id in ST.kd; ly.classList.toggle('an', !on); ly.value = ST.kd[d.id] || ''; kd.textContent = on ? 'Có dùng (bỏ chọn Không dùng)' : 'Không dùng';
+        $('w_' + d.id).classList.toggle('kd', on); for (var i = 1; i <= soO(d); i++) $('d_' + d.id + '_' + i).readOnly = on; };
+      kd.onclick = function () { if (d.id in ST.kd) delete ST.kd[d.id]; else ST.kd[d.id] = ''; ve(); kiemDong(d); luu(); };
+      ly.oninput = function () { ST.kd[d.id] = ly.value; kiemDong(d); luu(); };
+      ve();
+    }
+    kiemDong(d);
+  }
+  // Trả về [lỗi chặn gửi, cảnh báo]
+  function kiemDong(d, khiGui) {
+    var v = ST.v[d.id] || [], n = soO(d), loi = '', canh = '';
+    if (d.id in ST.kd) loi = (ST.kd[d.id] || '').trim() ? '' : 'Ghi lý do không dùng.';
+    else if (/^(gram3|gram1|so3|so1|vat_chuan)$/.test(d.kieu)) {
+      var ds = [];
+      for (var i = 0; i < n; i++) {
+        var s = so(v[i]);
+        if (s.loi) { loi = (n > 1 ? 'Ô ' + (i + 1) + ': ' : '') + s.loi; break; }
+        if (s.rong) { if (khiGui) { loi = 'Còn ô trống.'; break; } continue; }
+        if (/^so/.test(d.kieu) && !Number.isInteger(s.n)) { loi = 'Số đếm phải là số nguyên.'; break; }
+        if (!/^so/.test(d.kieu) && s.n <= 0) { loi = 'Số phải lớn hơn 0.'; break; }
+        ds[i] = s.n;
+      }
+      if (!loi && d.kieu === 'gram3' && ds.filter(isFinite).length === 3) {
+        var mn = Math.min.apply(0, ds), mx = Math.max.apply(0, ds);
+        if (mn > 0 && (mx - mn) / mn > ((DATA.nguong || {}).lech_3_me || 0.05)) canh = 'Cảnh báo: 3 mẻ lệch nhau ' + Math.round((mx - mn) / mn * 1000) / 10 + '% (quá ngưỡng). Kiểm tra lại cân hoặc ghi chú lý do.';
+      }
+      if (!loi && d.kieu === 'vat_chuan' && ds.filter(isFinite).length === 3 && Math.abs(ds[2] - ds[1]) > ds[0] + 1e-9)
+        loi = 'DỪNG CÂN: cân đọc lệch chuẩn quá 1 vạch. Đổi cân khác, báo thủ kho.';
+    } else if (khiGui && !d.khong_bat_buoc && !String(v[0] || '').trim()) loi = 'Chưa điền.';
+    var e = $('e_' + d.id); if (e) e.textContent = loi; var c = $('c_' + d.id); if (c) c.textContent = canh;
+    return [loi, canh];
+  }
+
+  // ---------- lưu và gửi ----------
+  function taoFile() {
+    var c = ST.c, out = { loai: 'phieu_can', phien_ban_du_lieu: DATA.phien_ban, khu: c.khu, phieu: c.phieu, mon: c.mon, ngay: c.ngay, luot: c.luot,
+      nguoi_can: c.can, nguoi_ghi: c.ghi, tao: ST.tao, gui: new Date().toISOString(), may: navigator.userAgent, gia_tri: {}, khong_dung: ST.kd, canh_bao: {} };
+    CUR.phieu.muc.forEach(function (m) { m.dong.forEach(function (d) {
+      var r = kiemDong(d), nhap = ST.v[d.id] || [], laSo = /gram|so|vat_chuan/.test(d.kieu);
+      out.gia_tri[d.id] = { nhan: d.nhan, kieu: d.kieu, nhap: nhap, so: laSo ? nhap.map(function (x) { var s = so(x); return s.n == null ? null : s.n; }) : undefined };
+      if (r[1]) out.canh_bao[d.id] = r[1]; }); });
+    var ten = ['HN_CAN', c.khu, c.phieu, slug(c.mon), c.ngay, 'L' + c.luot, slug(c.ghi)].join('_') + '.json';
+    return { ten: ten, noi: JSON.stringify(out, null, 1) };
+  }
+  function taiVe(f) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([f.noi], { type: 'application/json' })); a.download = f.ten;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    bao('Đã tải file ' + f.ten + '. Mở Zalo, gửi file này cho Sếp.', 6000);
+  }
+  $('nut_gui').onclick = function () {
+    var ds = [];
+    CUR.phieu.muc.forEach(function (m) { m.dong.forEach(function (d) { var r = kiemDong(d, true); if (r[0]) ds.push(d.nhan + ': ' + r[0]); }); });
+    var t = $('tong_loi');
+    if (ds.length) { t.innerHTML = '<b>Chưa gửi được – còn ' + ds.length + ' chỗ cần sửa:</b><br>' + ds.map(esc).join('<br>'); t.classList.remove('an'); t.scrollIntoView({ behavior: 'smooth' }); return; }
+    t.classList.add('an');
+    var f = taoFile(); ST.gui = new Date().toISOString(); luu();
+    try {
+      var file = new File([f.noi], f.ten, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: f.ten }).then(function () { bao('Đã mở khung chia sẻ – chọn Zalo, gửi cho Sếp.'); }).catch(function (e) { if (e && e.name !== 'AbortError') taiVe(f); });
+        return;
+      }
+    } catch (e) {}
+    taiVe(f);
+  };
+  $('nut_ve').onclick = function () { dsPhieu(); hien('man_chu'); };
+})();
+</script>
+</body>
+</html>
