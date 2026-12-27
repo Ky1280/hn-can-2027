@@ -80,6 +80,7 @@
 <div class="day an" id="day_phieu"><div class="ba"><button class="nut phu" id="nut_ve">Về trang đầu</button><button class="nut chinh" id="nut_gui">Lưu và gửi</button></div></div>
 <div id="bao" class="an"></div>
 
+<script src="xuat_excel.js"></script>
 <script>
 (function () {
   'use strict';
@@ -223,18 +224,24 @@
     var n = soO(d), v = ST.v[d.id] || [];
     for (var i = 1; i <= n; i++) {
       var e = $('d_' + d.id + '_' + i); e.value = v[i - 1] || '';
-      e.oninput = e.onchange = function () { var a = ST.v[d.id] || []; a[+this.dataset.k] = this.value; ST.v[d.id] = a; kiemDong(d); luu(); };
+      e.oninput = e.onchange = function () { var a = ST.v[d.id] || []; a[+this.dataset.k] = this.value; ST.v[d.id] = a; kiemDong(d); kiemKhoi(d); luu(); };
     }
     var kd = $('kd_' + d.id);
     if (kd) {
       var ly = $('ly_' + d.id);
       var ve = function () { var on = d.id in ST.kd; ly.classList.toggle('an', !on); ly.value = ST.kd[d.id] || ''; kd.textContent = on ? 'Có dùng (bỏ chọn Không dùng)' : 'Không dùng';
         $('w_' + d.id).classList.toggle('kd', on); for (var i = 1; i <= soO(d); i++) $('d_' + d.id + '_' + i).readOnly = on; };
-      kd.onclick = function () { if (d.id in ST.kd) delete ST.kd[d.id]; else ST.kd[d.id] = ''; ve(); kiemDong(d); luu(); };
+      kd.onclick = function () { if (d.id in ST.kd) delete ST.kd[d.id]; else ST.kd[d.id] = ''; ve(); kiemDong(d); kiemKhoi(d); luu(); };
       ly.oninput = function () { ST.kd[d.id] = ly.value; kiemDong(d); luu(); };
       ve();
     }
     kiemDong(d);
+  }
+  // Khối ra so với tổng cho vào: sửa dòng nào cũng kiểm lại dòng khối
+  function layMe(id) { return id in ST.kd ? null : [0, 1, 2].map(function (i) { var s = so((ST.v[id] || [])[i]); return s.n; }); }
+  function kiemKhoi(d) {
+    var k = HNX.khoiCua(CUR.phieu); if (!k || d.id === k.ra) return;
+    CUR.phieu.muc.forEach(function (m) { m.dong.forEach(function (e) { if (e.id === k.ra) kiemDong(e); }); });
   }
   // Trả về [lỗi chặn gửi, cảnh báo]
   function kiemDong(d, khiGui) {
@@ -256,6 +263,8 @@
       }
       if (!loi && d.kieu === 'vat_chuan' && ds.filter(isFinite).length === 3 && Math.abs(ds[2] - ds[1]) > ds[0] + 1e-9)
         loi = 'DỪNG CÂN: cân đọc lệch chuẩn quá 1 vạch. Đổi cân khác, báo thủ kho.';
+      if (!loi && d.kieu === 'vat_chuan') canh = HNX.canhVatChuan(ds);
+      if (!loi && (HNX.khoiCua(CUR.phieu) || {}).ra === d.id) canh = [canh, HNX.canhKhoi(CUR.phieu, layMe)].filter(Boolean).join(' ');
     } else if (khiGui && !d.khong_bat_buoc && !String(v[0] || '').trim()) loi = 'Chưa điền.';
     var e = $('e_' + d.id); if (e) e.textContent = loi; var c = $('c_' + d.id); if (c) c.textContent = canh;
     return [loi, canh];
@@ -269,11 +278,11 @@
       var r = kiemDong(d), nhap = ST.v[d.id] || [], laSo = /gram|so|vat_chuan/.test(d.kieu);
       out.gia_tri[d.id] = { nhan: d.nhan, kieu: d.kieu, nhap: nhap, so: laSo ? nhap.map(function (x) { var s = so(x); return s.n == null ? null : s.n; }) : undefined };
       if (r[1]) out.canh_bao[d.id] = r[1]; }); });
-    var ten = ['HN_CAN', c.khu, c.phieu, slug(c.mon), c.ngay, 'L' + c.luot, slug(c.ghi)].join('_') + '.json';
-    return { ten: ten, noi: JSON.stringify(out, null, 1) };
+    var ten = ['HN_CAN', c.khu, c.phieu, slug(c.mon), c.ngay, 'L' + c.luot, slug(c.ghi)].join('_') + '.xlsx';
+    return { ten: ten, noi: HNX.tao(JSON.parse(JSON.stringify(out)), CUR.phieu, CUR.khu.ten) };
   }
   function taiVe(f) {
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([f.noi], { type: 'application/json' })); a.download = f.ten;
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([f.noi], { type: HNX.MIME })); a.download = f.ten;
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
     bao('Đã tải file ' + f.ten + '. Mở Zalo, gửi file này cho Sếp.', 6000);
   }
@@ -285,7 +294,7 @@
     t.classList.add('an');
     var f = taoFile(); ST.gui = new Date().toISOString(); luu();
     try {
-      var file = new File([f.noi], f.ten, { type: 'application/json' });
+      var file = new File([f.noi], f.ten, { type: HNX.MIME });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         navigator.share({ files: [file], title: f.ten }).then(function () { bao('Đã mở khung chia sẻ – chọn Zalo, gửi cho Sếp.'); }).catch(function (e) { if (e && e.name !== 'AbortError') taiVe(f); });
         return;
